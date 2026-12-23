@@ -1,57 +1,257 @@
 [
   {
-    "file": "!总装_tiny.SLDASM",
+    "file": "central-symmetry/!总装_tiny.SLDASM",
     "bytes": 12508333,
     "sha256": "b0a03cfa79e425114a498f2f35cb654f6d187d495bd859b132edd291ab03465d"
   },
   {
-    "file": "DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT",
+    "file": "central-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT",
     "bytes": 14513800,
     "sha256": "8999a012c2d5d645fc0b0ab7580f88f1baae9643ccb12d1abb9e2fc053535c9e"
   },
   {
-    "file": "JC4310尺寸.SLDPRT",
+    "file": "central-symmetry/JC4310尺寸.SLDPRT",
     "bytes": 204447,
     "sha256": "6d5e3b2407cc9929eb09fe3b35c5d720cdee3ebd07a83053371b19cbe77409d2"
   },
   {
-    "file": "rline1050.SLDPRT",
+    "file": "central-symmetry/rline1050.SLDPRT",
     "bytes": 109698,
     "sha256": "5b9dc00e731a0ad6a52b3cc89271560addf52152a8d3a037d8391f77aa09aa43"
   },
   {
-    "file": "Robomaster_A_board.SLDPRT",
+    "file": "central-symmetry/Robomaster_A_board.SLDPRT",
     "bytes": 2695953,
     "sha256": "1481492b593ed7eae7e0f30cab6be4cfee8cdb7805eeaaf62e7db426a5334ccf"
   },
   {
-    "file": "串联右腿260406-tiny.SLDASM",
+    "file": "central-symmetry/串联右腿260406-tiny.SLDASM",
     "bytes": 1059524,
     "sha256": "dedd40b4c317fd3e592137855a7385f9ccf17196b5ca35a3271f35d28def50e1"
   },
   {
-    "file": "串联腿_260406-tiny.SLDPRT",
+    "file": "central-symmetry/串联腿_260406-tiny.SLDPRT",
     "bytes": 7885746,
     "sha256": "8bdb82b5d8a8b14919b513ad9846984f263e55f55de117d2b14ca10277c51f48"
   },
   {
-    "file": "主动齿轮_tiny.SLDPRT",
+    "file": "central-symmetry/主动齿轮_tiny.SLDPRT",
     "bytes": 768382,
     "sha256": "b7cefc19e8df872611c3f91d9172dc9eae256811c8ecee2d02debdcd43f5354b"
   },
   {
-    "file": "电机架260412_tiny.SLDPRT",
+    "file": "central-symmetry/电机架260412_tiny.SLDPRT",
     "bytes": 186628,
     "sha256": "cec517c4e51c5853ef4e9f37bafec97dbba85874390d1157174deed2fb61b11f"
   },
   {
-    "file": "车架260412_tiny.SLDPRT",
+    "file": "central-symmetry/车架260412_tiny.SLDPRT",
     "bytes": 521820,
     "sha256": "900d786770fcdaa621343c701d010b7208930ac1308d28c3151b4719f447b4ee"
   },
   {
-    "file": "轮.SLDPRT",
+    "file": "central-symmetry/轮.SLDPRT",
     "bytes": 156879,
     "sha256": "62634ee79234796301e813a09985555a187859df636dbb06d0324808f49b6c7e"
+  },
+  {
+    "file": "mirror-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT",
+    "bytes": 14513263,
+    "sha256": "de1d501694f703a315c828e2afaef21d538c48aeba3a30424657a7833d620891"
+  },
+  {
+    "file": "mirror-symmetry/JC4310尺寸.SLDPRT",
+    "bytes": 206969,
+    "sha256": "9f254b13714265c315a5885d9a6f7d13dd9e4711a1524cea7f4c67a6a894fcaf"
+  },
+  {
+    "file": "mirror-symmetry/opposite-jc4310尺寸.SLDPRT",
+    "bytes": 180872,
+    "sha256": "aba76544d6fd5432234e4ebb047354417e636dd1971d9be36399bcd45cd75d4d"
+  },
+  {
+    "file": "mirror-symmetry/opposite-串联右腿260406-tiny.SLDASM",
+    "bytes": 897842,
+    "sha256": "684e655ba3868d2e6ff9105a2b17f8276c7c2f264d0396b6980a17502e3cfefa"
+  },
+  {
+    "file": "mirror-symmetry/opposite-串联腿_260406-tiny.SLDPRT",
+    "bytes": 1567922,
+    "sha256": "ea7c4c84aee57a4b8b934d4b522b67931769ec12e8a9bb812334b0275d1b0508"
+  },
+  {
+    "file": "mirror-symmetry/opposite-主动齿轮_tiny.SLDPRT",
+    "bytes": 712736,
+    "sha256": "320b6af15a60e89df20b3b327c34d442b8dcaedd0813f9c90a686ff608795e68"
+  },
+  {
+    "file": "mirror-symmetry/opposite-电机架260412_tiny.SLDPRT",
+    "bytes": 117570,
+    "sha256": "91574e17e4131639a72909cb893dbc6c6090df83747c87cfa9f9354afa39e961"
+  },
+  {
+    "file": "mirror-symmetry/opposite-电机架260412_tiny1.SLDPRT",
+    "bytes": 116732,
+    "sha256": "fa38dc43a540a3944cb1477028bef64ee20a2d9f5687a1edf012c85286ba43ee"
+  },
+  {
+    "file": "mirror-symmetry/opposite-轮.SLDPRT",
+    "bytes": 79799,
+    "sha256": "4fc1d149598f5de93ec917498a2bb9d84f05a2b67582ba72cf7b8b0657739451"
+  },
+  {
+    "file": "mirror-symmetry/rline1050.SLDPRT",
+    "bytes": 112707,
+    "sha256": "344e81e0bbd7fea7d99a997bd30a6141357ff803b1154087e6659f2be4441b17"
+  },
+  {
+    "file": "mirror-symmetry/RoboBachelor-mirror.SLDASM",
+    "bytes": 13741545,
+    "sha256": "8accba4550578fc8cb2f384829bbf7de9ad2a4961bffb193cf55dc69861cb764"
+  },
+  {
+    "file": "mirror-symmetry/Robomaster_A_board.SLDPRT",
+    "bytes": 2711036,
+    "sha256": "36c479f3097c162c02d67d76b023cddad1be2aba06f4b9dd2075e242231fec20"
+  },
+  {
+    "file": "mirror-symmetry/串联右腿260406-tiny.SLDASM",
+    "bytes": 1060658,
+    "sha256": "900e326a6a7fdd080a25f30eef78b32537263f0812b87e50366a35d7c6df22f6"
+  },
+  {
+    "file": "mirror-symmetry/串联腿_260406-tiny.SLDPRT",
+    "bytes": 8024430,
+    "sha256": "b10cd1af9d6770ed758dc950bd65f535f4a39ed8fd60d14fe636276076dc98f3"
+  },
+  {
+    "file": "mirror-symmetry/主动齿轮_tiny.SLDPRT",
+    "bytes": 800769,
+    "sha256": "a3f3cc468d33784076927f3773084fdf10fcb9e52b1d2a518238e27596dd45c6"
+  },
+  {
+    "file": "mirror-symmetry/电机架260412_tiny.SLDPRT",
+    "bytes": 192161,
+    "sha256": "03687cdffc5abb9e94771bb0e0fb19a497729b9aaa2be172ec2e0c72504629fb"
+  },
+  {
+    "file": "mirror-symmetry/车架260412_tiny.SLDPRT",
+    "bytes": 558942,
+    "sha256": "d6011acb8aef2af3aec7e9a311043d2dbe25c2a09bc0eae6c643959d3414fec9"
+  },
+  {
+    "file": "mirror-symmetry/轮.SLDPRT",
+    "bytes": 158123,
+    "sha256": "c98deb421a37dd84a938bcbfa237e7e5126d208158b01a425ae74baacde9de1c"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/中部形似连杆.SLDPRT",
+    "bytes": 77888,
+    "sha256": "082c35ff8caf1ea5e713684cde028eeb5382dbb34b9f692da232b7ef6661dd1d"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/主动齿轮.SLDPRT",
+    "bytes": 1004112,
+    "sha256": "1e94dd00f02c1049d963fc2c42f30766a70847bdd2730f60eea935ff5fce9091"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/主轴.SLDPRT",
+    "bytes": 119945,
+    "sha256": "4280abdcdcac4a74b057ec4b1ba33cf4a11567f06948e789a4d246df3e62e8e2"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/初始相似连杆.SLDPRT",
+    "bytes": 79211,
+    "sha256": "d72cfda17d995d839112c22b0a4a1501b0d5ea912c6dff96e2f2c78e6dfe9b6a"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/大腿-右手.SLDPRT",
+    "bytes": 1002769,
+    "sha256": "d9bb65980eccd4b6ec071fab2cc514dde49fae83932ec95ba668f12c2d86421d"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/大腿-左手.SLDPRT",
+    "bytes": 1226971,
+    "sha256": "8345262ec07927b2dfee6f162a9c9b71d91166164515b9f0fe4544ad349ac480"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/小腿.SLDPRT",
+    "bytes": 84738,
+    "sha256": "018590309854fbb709ffa94c75c7f7ce823fe14c8fe1a324ac0ed4a5c1ebcc22"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/底板.SLDPRT",
+    "bytes": 156809,
+    "sha256": "b6657263005d4ae91e743d278e7157fc10ea1208fe18bb8bcf6d1003400adf98"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/最后相似连杆.SLDPRT",
+    "bytes": 89583,
+    "sha256": "6ece3bd877abe27f70b000e1747fba6bef817705af61d12d40e25f9faa98ac51"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/电机架.SLDPRT",
+    "bytes": 146846,
+    "sha256": "f45430c6704ca3098fa376429e5268ad7e6cfe35be986aa53819a879b80e079e"
+  },
+  {
+    "file": "mirror-symmetry/3d print/parts/第二相似连杆.SLDPRT",
+    "bytes": 87533,
+    "sha256": "c527de59d98a11856a556912f15c83f79d7c62c60eb6a1d399f271a2efcf89be"
+  },
+  {
+    "file": "mirror-symmetry/3d print/中部形似连杆-2件.STEP",
+    "bytes": 44698,
+    "sha256": "0d4e1ef8da373cc731fcc5e4c802624b030ef1dc9f7115d0832a498033dbcf7a"
+  },
+  {
+    "file": "mirror-symmetry/3d print/主动齿轮-2件.STEP",
+    "bytes": 1495726,
+    "sha256": "b834dd0c8526d6acdd500a27e5266239befc3d229aa2d9c015dff740da7b35f1"
+  },
+  {
+    "file": "mirror-symmetry/3d print/主轴-2件.STEP",
+    "bytes": 119219,
+    "sha256": "05bd39b9f9824f00286eb3a5522bcfcd0b99e158f423c79d1247bf89c742501f"
+  },
+  {
+    "file": "mirror-symmetry/3d print/初始相似连杆-2件.STEP",
+    "bytes": 64032,
+    "sha256": "112f7881beab089477d9407a00f147caf70e7013b998ffacf45b4a04649d1c48"
+  },
+  {
+    "file": "mirror-symmetry/3d print/大腿-右手-1件.STEP",
+    "bytes": 1447654,
+    "sha256": "74df6da6b9c5f7d55d1e8c1e12a07d3d5aad53196c856f79dc8b5d6c1be81876"
+  },
+  {
+    "file": "mirror-symmetry/3d print/大腿-左手-1件.STEP",
+    "bytes": 1443914,
+    "sha256": "9b2692ae82cef1e94e9ce563e274d6f57131c6a670dc8b9700b98c6c5d258274"
+  },
+  {
+    "file": "mirror-symmetry/3d print/小腿-2件.STEP",
+    "bytes": 78833,
+    "sha256": "a8a6ab0e62e29bfac51395ddc016f486440fe05fdef4366422745114217a8f60"
+  },
+  {
+    "file": "mirror-symmetry/3d print/底板-1件.STEP",
+    "bytes": 224344,
+    "sha256": "f3d6fcf983f5a8bf46d820cbaa6c4e153228453bcd6df850206c23ff8d72fb7c"
+  },
+  {
+    "file": "mirror-symmetry/3d print/最后相似连杆-2件.STEP",
+    "bytes": 39902,
+    "sha256": "8d17c216311bdcf9ce8478b6aff9799ec7062429b0ea6056e59aaed0b8ca4c71"
+  },
+  {
+    "file": "mirror-symmetry/3d print/电机架-4件.STEP",
+    "bytes": 146046,
+    "sha256": "3d03c1921c427e20494539c60a7da1ecd6f2fc901a86516875fc046e9d24b51f"
+  },
+  {
+    "file": "mirror-symmetry/3d print/第二相似连杆-2件.STEP",
+    "bytes": 34872,
+    "sha256": "00307197fa2b9e30c5fb9a22c1aa169f22682ab3344890985ec59b57cf0f48e2"
   }
 ]

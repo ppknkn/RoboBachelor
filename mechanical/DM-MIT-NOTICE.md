@@ -1,6 +1,6 @@
 # DM 电机模型来源与许可
 
-适用文件：[native/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT](native/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT)。
+两套方案复用同一个 DM 电机模型。[中心对称目录中的文件](native/central-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT) · [镜像对称目录中的文件](native/mirror-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT)
 
 项目作者已向达妙官方确认该模型采用 **MIT**。这份授权信息来自作者与厂家的直接确认；本仓库未附厂家另行提供的原始版权通知。模型保留原文件和其中的声明，不适用原创机械的 CERN-OHL-S-2.0 授权。
 

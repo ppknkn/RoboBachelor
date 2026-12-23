@@ -4,17 +4,17 @@
 
 | 原创设计文件 |
 | --- |
-| [native/!总装_tiny.SLDASM](native/!总装_tiny.SLDASM) |
-| [native/串联右腿260406-tiny.SLDASM](native/串联右腿260406-tiny.SLDASM) |
-| [native/车架260412_tiny.SLDPRT](native/车架260412_tiny.SLDPRT) |
-| [native/串联腿_260406-tiny.SLDPRT](native/串联腿_260406-tiny.SLDPRT) |
-| [native/电机架260412_tiny.SLDPRT](native/电机架260412_tiny.SLDPRT) |
-| [native/轮.SLDPRT](native/轮.SLDPRT) |
-| [native/主动齿轮_tiny.SLDPRT](native/主动齿轮_tiny.SLDPRT) |
-| [native/rline1050.SLDPRT](native/rline1050.SLDPRT) |
-| [native/Robomaster_A_board.SLDPRT](native/Robomaster_A_board.SLDPRT) |
-| [native/JC4310尺寸.SLDPRT](native/JC4310尺寸.SLDPRT) |
+| [native/central-symmetry/!总装_tiny.SLDASM](native/central-symmetry/!总装_tiny.SLDASM) |
+| [native/central-symmetry/串联右腿260406-tiny.SLDASM](native/central-symmetry/串联右腿260406-tiny.SLDASM) |
+| [native/central-symmetry/车架260412_tiny.SLDPRT](native/central-symmetry/车架260412_tiny.SLDPRT) |
+| [native/central-symmetry/串联腿_260406-tiny.SLDPRT](native/central-symmetry/串联腿_260406-tiny.SLDPRT) |
+| [native/central-symmetry/电机架260412_tiny.SLDPRT](native/central-symmetry/电机架260412_tiny.SLDPRT) |
+| [native/central-symmetry/轮.SLDPRT](native/central-symmetry/轮.SLDPRT) |
+| [native/central-symmetry/主动齿轮_tiny.SLDPRT](native/central-symmetry/主动齿轮_tiny.SLDPRT) |
+| [native/central-symmetry/rline1050.SLDPRT](native/central-symmetry/rline1050.SLDPRT) |
+| [native/central-symmetry/Robomaster_A_board.SLDPRT](native/central-symmetry/Robomaster_A_board.SLDPRT) |
+| [native/central-symmetry/JC4310尺寸.SLDPRT](native/central-symmetry/JC4310尺寸.SLDPRT) |
 
-外部模型 [DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT](native/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT) 单独采用 MIT，来源见 [DM 模型通知](DM-MIT-NOTICE.md)。
+外部模型 [DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT](native/central-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT) 单独采用 MIT，来源见 [DM 模型通知](DM-MIT-NOTICE.md)。
 
 装配或零件中嵌入的第三方几何仍受其原条款约束；范围表仅授权作者拥有权利的部分。完整许可导航见 [LICENSE.md](../LICENSE.md)。

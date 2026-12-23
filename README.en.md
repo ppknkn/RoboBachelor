@@ -1,54 +1,41 @@
-[简体中文](README.md) | [English](README.en.md)
+**Project** · [Mechanical models](mechanical/README.en.md)　|　[简体中文](README.md) · **English**
 
 # RoboBachelor
 
-**Similar-linkage wheel legs · STM32 · PID balance control**
+RoboBachelor (formerly **SparkR**) is a compact two-wheeled legged robot built around an STM32. Its hub motors drive and balance the robot, while a similar-linkage mechanism on each side adjusts leg length and angle.
 
 <p align="center">
-  <img src="media/robobachelor-prototype.webp" width="760" alt="The RoboBachelor prototype with side-mounted white gears and links, wheel motors, transparent chassis plates and control electronics.">
+  <img src="media/robobachelor-prototype.webp" width="540" alt="Side gears, linkages, hub motors and electronics on the centrally symmetric prototype."><br>
+  <em>RoboBachelor’s original centrally symmetric prototype</em>
 </p>
-<p align="center"><em>The physical prototype integrates its wheel-leg mechanisms, electronics and motor wiring on a compact chassis.</em></p>
 
-RoboBachelor, originally named **SparkR**, is a compact two-wheeled legged robot. Its wheels provide rolling motion and balance, while the linkages on each side adjust the support geometry. This repository brings the mechanical models, STM32 firmware and documentation together so that the mechanism, wiring and controller can be explored as one system.
+## Wheel legs
 
-This release uses **PID-based control**: position PI, speed P, pitch PD and yaw-rate P. Leg inverse kinematics converts the requested support geometry into joint targets.
+Two hip motors on each side of the chassis drive gears and links that position the wheel relative to the body. The firmware uses inverse kinematics to convert the desired leg length and angle into two joint angles per leg.
 
-## Leg design: a compact similar-linkage mechanism
+The `mirror-symmetry` branch preserves the prototype’s **centrally symmetric** layout and adds a **mirror-symmetric** design. The new layout mirrors the hip motors, gears and links across the chassis’s longitudinal center plane. Wheel alignment has been checked in CAD. Physical jump tests are still pending.
 
-Two joint inputs per side control effective leg length and angle, with a wheel motor at the end of each leg. Gears and similar linkages transmit joint motion, concentrating the actuators beside the body instead of placing a motor at each successive leg joint.
+[Assemblies and parts](mechanical/README.en.md#assemblies) · [3D printing](mechanical/README.en.md#3d-printing) · [CAD checks](mechanical/README.en.md#mirror-symmetry-checks)
 
-- **Compact side packaging:** gears, links, drives and wiring fit around the small chassis while leaving room for leg motion.
-- **Separate wheel and leg roles:** wheels provide rolling motion; the legs adjust support height and geometry.
-- **A useful control representation:** effective leg length and angle describe wheel position, and inverse kinematics distributes the targets to the joints.
-
-![CAD view and geometric layout of one RoboBachelor leg, showing the gear, similar linkages and key dimensions.](media/leg-mechanism.png)
-
-*A single-leg structural view and geometric layout. See the [model guide](mechanical/README.en.md) for parts, leg assembly and full assembly entry points.*
-
-**The leg configuration concept draws inspiration from the infantry-robot mechanical designs shared by Shanghai Jiao Tong University's Jiaolong team.** RoboBachelor develops that idea around its own compact chassis and wheel-end arrangement. Related official material: [Jiaolong's serial-leg infantry robot mechanical release](https://bbs.robomaster.com/article/803691).
-
-## Prototype and motion
-
-| Indoor floor | Outdoor wooden deck |
-| :---: | :---: |
-| ![A frame from the real RoboBachelor prototype moving on an indoor floor.](media/indoor-motion.webp) | ![A frame from the real RoboBachelor prototype moving on an outdoor wooden deck.](media/outdoor-motion.webp) |
+## Motion demo
 
 <p align="center">
-  <a href="https://github.com/ppknkn/RoboBachelor/raw/refs/heads/main/media/robobachelor-motion.mp4"><img src="media/robobachelor-motion.gif" width="320" alt="A short real-prototype clip showing movement and turning indoors and on a wooden deck. Click to download the full video."></a>
+  <img src="media/indoor-motion.webp" width="31%" alt="The original prototype driving indoors.">
+  <a href="https://github.com/ppknkn/RoboBachelor/raw/refs/heads/main/media/robobachelor-motion.mp4"><img src="media/robobachelor-motion.gif" width="27%" alt="The original prototype moving and turning. Click to download the full video."></a>
+  <img src="media/outdoor-motion.webp" width="31%" alt="The original prototype driving on a wooden deck."><br>
+  <em>Indoor and outdoor tests of the centrally symmetric prototype</em> · <a href="https://github.com/ppknkn/RoboBachelor/raw/refs/heads/main/media/robobachelor-motion.mp4">Full video (26 s, silent MP4)</a>
 </p>
-<p align="center"><a href="https://github.com/ppknkn/RoboBachelor/raw/refs/heads/main/media/robobachelor-motion.mp4">Download the full prototype video (26-second MP4, no audio)</a></p>
 
-These images show the mechanism and motion of the project's existing prototype.
+## Hardware and control
 
-## Mechanics, electronics and PID control
+The firmware handles stand-up, balancing, forward and reverse motion, steering and leg length. When the speed stick returns to center, the position loop helps the robot hold its position.
 
-| Subsystem | Implementation in this release |
+| Module | Configuration |
 | --- | --- |
-| Mechanics | Two wheel legs, each with two joint inputs and one wheel; SolidWorks parts and assemblies |
-| Controller | STM32F4; the Keil project targets STM32F427IIHx |
-| Sensing | MPU6500 and IST8310, combined with joint and wheel feedback for state estimation |
-| Actuation | CAN1 connects four DM4310 joint drives and two JC wheel drives |
-| Operation | Remote speed, turning and leg-length commands; the original STOP switch workflow and UART8 parameter tuning |
+| Controller | STM32F427IIHx, Keil target `Imu` |
+| State estimation | MPU6500, IST8310, joint and wheel feedback |
+| Motors | Four DM4310 joint drives and two JC hub drives on CAN1 |
+| Input and tuning | Speed, steering and leg length commands, STOP switch and UART8 tuning |
 
 ```mermaid
 flowchart LR
@@ -62,31 +49,24 @@ flowchart LR
     IK --> LEG[CAN<br/>4 joint targets]
 ```
 
-The controller implements stand-up, balance, forward/backward motion, turning, leg-length adjustment and position hold when the speed stick is centered. See the [control guide](docs/control.md) for parameters, signs and call flow, and the [hardware guide](docs/hardware.md) for board, CAN and wiring details.
+[Hardware and wiring](docs/hardware.md) · [PID gains and kinematics](docs/control.md) · [Control source](firmware/Src/control/)
 
-## Getting started
+## Quick start
 
 ```bash
-git clone https://github.com/ppknkn/RoboBachelor.git
+git clone --branch mirror-symmetry https://github.com/ppknkn/RoboBachelor.git
 cd RoboBachelor
 python tools/run_host_tests.py
 ```
 
-Open `firmware/MDK-ARM/Imu.uvprojx` in Keil, select target `Imu` and run Rebuild. The [build guide](docs/build.md) covers the toolchain and additional ARM GCC checks.
+For CAD, keep the entire `mechanical/` directory together and follow the [mechanical guide](mechanical/README.en.md). For firmware, open `firmware/MDK-ARM/Imu.uvprojx` in Keil, select `Imu` and run Rebuild. The [build guide](docs/build.md) covers toolchain setup and ARM GCC checks.
 
-> **First bring-up:** the original startup sequence requests motor enabling, so physically disconnect motor power while downloading or inspecting firmware. The new IMU backend has not been validated on hardware, and RF209S HOLD does not provide an RF-loss stop. Follow the [bring-up guide](docs/bring-up.md).
+> **Physically disconnect motor power before flashing or checking the firmware.** Startup requests motor enable. The new IMU backend still needs hardware validation, and RF209S HOLD does not guarantee a stop on signal loss. Follow the [bring-up guide](docs/bring-up.md). On mirrored hardware, also check motor directions and joint zero positions.
 
-The detailed engineering notes linked below are currently in Chinese.
-
-| Task | Entry point |
-| --- | --- |
-| Explore parts and assemblies | [mechanical/](mechanical/README.en.md) |
-| Build firmware and set up the toolchain | [docs/build.md](docs/build.md) |
-| Read the PID loops, kinematics and defaults | [docs/control.md](docs/control.md) · [firmware/Src/control/](firmware/Src/control/) |
-| Check motors, controller and wiring | [docs/hardware.md](docs/hardware.md) |
-| Read validation, IMU migration and operating notes | [Validation](docs/validation.md) · [IMU backend](docs/imu-backend.md) · [STOP and software boundaries](docs/safety.md) · [Known issues](docs/known-issues.md) |
-| Report an issue or contribute | [CONTRIBUTING.md](CONTRIBUTING.md) |
+The engineering notes are in Chinese. See [firmware validation](docs/validation.md), [IMU backend](docs/imu-backend.md), [STOP behavior and software limits](docs/safety.md) and [known issues](docs/known-issues.md).
 
 ## License and credits
 
-The [license guide](LICENSE.md) is the entry point for file scopes, third-party attribution and applicable terms. Thanks to Jiaolong for sharing its mechanical designs, linked above. Browse the project's imagery in the [media directory](media/README.en.md).
+The leg layout draws on the [serial-leg infantry robot design](https://bbs.robomaster.com/article/803691) shared by Shanghai Jiao Tong University’s Jiaolong team. Thanks to the team for publishing its work.
+
+[License and attribution](LICENSE.md) · [Photos and video](media/README.en.md) · [Contributing](CONTRIBUTING.md)

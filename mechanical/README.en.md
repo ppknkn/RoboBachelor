@@ -1,35 +1,53 @@
-[简体中文](README.md) | [English](README.en.md)
+[Project](../README.en.md) · **Mechanical models**　|　[简体中文](README.md) · **English**
 
-# Mechanical models
+# RoboBachelor mechanical models
 
-This directory contains RoboBachelor's chassis, legs, transmission and wheel-end models. `native/` holds **two SolidWorks assemblies and nine part files**.
+The **centrally symmetric** prototype staggers the hip motors on opposite sides of the chassis. The **mirror-symmetric** design keeps the linkage and transmission geometry of one leg and mirrors it across the longitudinal center plane. The base plate has eight mounting slots in matching pairs.
 
-![Structure and geometric layout of a single similar-linkage leg.](../media/leg-mechanism.png)
+<p align="center">
+  <img src="../media/leg-mechanism.png" width="760" alt="CAD view, linkage geometry and key dimensions of one wheel leg."><br>
+  <em>Transmission and linkage geometry of a single wheel leg</em>
+</p>
 
-## Start with the assembly
+## Assemblies
 
-1. Save the whole `mechanical/` directory locally, keeping filenames and relative locations inside `native/` together.
-2. Open [!总装_tiny.SLDASM](native/!总装_tiny.SLDASM) in SolidWorks to explore the robot's components. For a leg-only view, open the [right-leg assembly](native/串联右腿260406-tiny.SLDASM).
-3. Edit dimensions or geometry in the relevant part. Manage assembly references inside CAD when saving a modified version, and check document units before editing.
+Download the entire `mechanical/` directory and keep the filenames and relative paths intact. Open the top-level assembly (`.SLDASM`) in SolidWorks, then select a part (`.SLDPRT`) in the assembly tree.
 
-## File guide
+| Design | Top-level assembly | CAD files |
+| --- | --- | --- |
+| [Mirror symmetry](native/mirror-symmetry/) | [RoboBachelor-mirror.SLDASM](native/mirror-symmetry/RoboBachelor-mirror.SLDASM) | 3 assemblies, 15 parts |
+| [Central symmetry](native/central-symmetry/) | [!总装_tiny.SLDASM](native/central-symmetry/!总装_tiny.SLDASM) | 2 assemblies, 9 parts |
 
-| File | Purpose |
-| --- | --- |
-| [!总装_tiny.SLDASM](native/!总装_tiny.SLDASM) | Full robot assembly entry |
-| [串联右腿260406-tiny.SLDASM](native/串联右腿260406-tiny.SLDASM) | Right-leg assembly |
-| [车架260412_tiny.SLDPRT](native/车架260412_tiny.SLDPRT) | Chassis part |
-| [串联腿_260406-tiny.SLDPRT](native/串联腿_260406-tiny.SLDPRT) | Leg part |
-| [电机架260412_tiny.SLDPRT](native/电机架260412_tiny.SLDPRT) | Motor mount |
-| [轮.SLDPRT](native/轮.SLDPRT) | Wheel part |
-| [主动齿轮_tiny.SLDPRT](native/主动齿轮_tiny.SLDPRT) | Drive gear |
-| [DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT](native/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT) | DM motor geometry |
-| [JC4310尺寸.SLDPRT](native/JC4310尺寸.SLDPRT) | JC motor geometry |
-| [rline1050.SLDPRT](native/rline1050.SLDPRT) | rline1050 component model |
-| [Robomaster_A_board.SLDPRT](native/Robomaster_A_board.SLDPRT) | RoboMaster A-board geometry |
+Open the mirrored assembly in **SolidWorks 2026** and use the top-level mirror feature to inspect synchronized leg motion. Check document units before editing and manage references within SolidWorks when saving a copy.
 
-`.SLDASM` files are assemblies; `.SLDPRT` files are parts. [native-manifest.json](native-manifest.json) records file sizes and SHA-256 hashes for checking downloads.
+<details>
+<summary>Compare subassemblies and parts by component</summary>
 
-## Further reading
+| Component | Mirror symmetry | Central symmetry |
+| --- | --- | --- |
+| Leg assembly | [Reference](native/mirror-symmetry/串联右腿260406-tiny.SLDASM) · [Mirror](native/mirror-symmetry/opposite-串联右腿260406-tiny.SLDASM) | [Open](native/central-symmetry/串联右腿260406-tiny.SLDASM) |
+| Chassis | [Open](native/mirror-symmetry/车架260412_tiny.SLDPRT) | [Open](native/central-symmetry/车架260412_tiny.SLDPRT) |
+| Leg linkage | [Reference](native/mirror-symmetry/串联腿_260406-tiny.SLDPRT) · [Mirror](native/mirror-symmetry/opposite-串联腿_260406-tiny.SLDPRT) | [Open](native/central-symmetry/串联腿_260406-tiny.SLDPRT) |
+| Motor mount | [Reference](native/mirror-symmetry/电机架260412_tiny.SLDPRT) · [Mirror 1](native/mirror-symmetry/opposite-电机架260412_tiny.SLDPRT) · [Mirror 2](native/mirror-symmetry/opposite-电机架260412_tiny1.SLDPRT) | [Open](native/central-symmetry/电机架260412_tiny.SLDPRT) |
+| Drive gear | [Reference](native/mirror-symmetry/主动齿轮_tiny.SLDPRT) · [Mirror](native/mirror-symmetry/opposite-主动齿轮_tiny.SLDPRT) | [Open](native/central-symmetry/主动齿轮_tiny.SLDPRT) |
+| Wheel | [Reference](native/mirror-symmetry/轮.SLDPRT) · [Mirror](native/mirror-symmetry/opposite-轮.SLDPRT) | [Open](native/central-symmetry/轮.SLDPRT) |
+| DM motor | [Open](native/mirror-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT) | [Open](native/central-symmetry/DM-J4310-2EC-V1.1_3d_20260228_1.SLDPRT) |
+| JC motor | [Reference](native/mirror-symmetry/JC4310尺寸.SLDPRT) · [Mirror](native/mirror-symmetry/opposite-jc4310尺寸.SLDPRT) | [Open](native/central-symmetry/JC4310尺寸.SLDPRT) |
+| rline1050 | [Open](native/mirror-symmetry/rline1050.SLDPRT) | [Open](native/central-symmetry/rline1050.SLDPRT) |
+| RoboMaster A board | [Open](native/mirror-symmetry/Robomaster_A_board.SLDPRT) | [Open](native/central-symmetry/Robomaster_A_board.SLDPRT) |
 
-[Assembly, format and manufacturing notes](../docs/mechanical-notes.md) · [License and sources](../LICENSE.md) · [Project overview](../README.en.md)
+</details>
+
+## 3D printing
+
+All 11 parts in the mirrored design’s print folder are available as [SolidWorks source files](native/mirror-symmetry/3d%20print/parts/) and [STEP exports](native/mirror-symmetry/3d%20print/). Edit dimensions in the source files and check the quantities in the STEP filenames before slicing.
+
+Check units, materials, fit tolerances and handedness before printing. See the [manufacturing notes](../docs/mechanical-notes.md#检查与制造资料) for details.
+
+## Mirror symmetry checks
+
+- **Wheel alignment.** Track width is 290.3 mm. The front and rear hip motor axes are 78.5 mm apart on each side. Both wheel centers matched in height and fore-aft position in the saved pose and four additional sampled poses.
+- **Interference.** The chassis cleared the new mounts in the saved pose. Local overlaps remain between gear teeth, motors and links, and motors and brackets.
+- **Pending checks.** Full leg travel, gear meshing and physical jumps still need testing. Verify motor directions and joint zero positions before using the existing PID firmware.
+
+[Full CAD notes (Chinese)](../docs/mechanical-notes.md#镜像对称方案) · [File sizes and SHA-256 hashes](native-manifest.json) · [License and attribution](../LICENSE.md)
