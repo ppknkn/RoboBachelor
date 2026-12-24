@@ -65,6 +65,11 @@ void dm4310_disable(uint8_t id)
 
 void dm4310_mit_send(uint8_t id, float pos, float vel, float kp, float kd, float tor)
 {
+    (void)dm4310_mit_send_checked(id, pos, vel, kp, kd, tor);
+}
+
+HAL_StatusTypeDef dm4310_mit_send_checked(uint8_t id, float pos, float vel, float kp, float kd, float tor)
+{
     uint16_t p   = (uint16_t)float_to_uint(pos, DM_P_MIN,  DM_P_MAX,  16);
     uint16_t v   = (uint16_t)float_to_uint(vel, DM_V_MIN,  DM_V_MAX,  12);
     uint16_t kp_ = (uint16_t)float_to_uint(kp,  DM_KP_MIN, DM_KP_MAX, 12);
@@ -81,7 +86,7 @@ void dm4310_mit_send(uint8_t id, float pos, float vel, float kp, float kd, float
     data[6] = ((kd_ & 0xF) << 4) | (t >> 8);
     data[7] = t & 0xFF;
 
-    can1_send(id + DM_MIT_MODE, data, 8);
+    return can1_send(id + DM_MIT_MODE, data, 8);
 }
 
 /* 在 CAN RX 中断中调用 */

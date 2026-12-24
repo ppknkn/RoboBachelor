@@ -13,6 +13,7 @@ dbus_data_t g_rc;
 imu_t imu;
 dm4310_fb_t dm_fb[5];
 jc_feedback_t g_motor_fb[7];
+uint32_t HAL_GetTick(void) { return 0U; }
 void leg_fk(float a,float b,leg_state_t *out)
 { (void)a;(void)b;memset(out,0,sizeof *out); }
 int main(void)

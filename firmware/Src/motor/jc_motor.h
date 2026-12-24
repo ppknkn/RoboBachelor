@@ -27,6 +27,7 @@ void jc_motor_enable(uint8_t id);
 void jc_motor_disable(uint8_t id);
 void jc_motor_set_mode(uint8_t id, jc_ctrl_mode_t mode);
 void jc_motor_set_torque(uint8_t id, float torque_nm);
+HAL_StatusTypeDef jc_motor_set_torque_checked(uint8_t id, float torque_nm);
 void jc_motor_set_velocity(uint8_t id, float vel_rpm);
 void jc_motor_set_position(uint8_t id, float pos_deg);
 void jc_motor_init_all(void);

@@ -4,6 +4,7 @@
 #include "dm4310.h"
 #include "bsp_dbus.h"
 #include "state_estimator.h"
+#include "jump_ctrl.h"
 #include <math.h>
 #include "usart.h"
 float balance_kp = BALANCE_KP;
@@ -19,12 +20,26 @@ static RobotState_e last_state = ROBOT_ESTOP;
 static float filtered_v;
 static float target_fL, target_bL, target_fR, target_bR;
 static uint8_t targets_valid;
+static uint8_t jump_override;          /* 本拍关节增益是否由跳跃状态机接管 */
+static float   jump_kp, jump_kd;
+static uint8_t jump_sync;
 
 void balance_ctrl_reset(void)
 {
     last_state = ROBOT_ESTOP;
     filtered_v = 0.0f;
     targets_valid = 0;
+    jump_override = 0;
+    jump_ctrl_reset();
+}
+
+uint8_t balance_ctrl_jump_gains(float *kp, float *kd, uint8_t *sync)
+{
+    if (!jump_override) return 0;
+    *kp = jump_kp;
+    *kd = jump_kd;
+    *sync = jump_sync;
+    return 1;
 }
 
 /* The PID controller does not use a VMC Jacobian. */
@@ -45,8 +60,9 @@ void balance_ctrl_update(
     float *vel_fR, float *vel_bR,
     float *tau_wheel_L, float *tau_wheel_R)
 {
-    /* Geometry feedback is reserved in this interface; PID uses target-leg IK. */
-    (void)l_L; (void)phi_L; (void)l_R; (void)phi_R;
+    /* PID uses target-leg IK; leg-length feedback is only used by the jump phases. */
+    (void)phi_L; (void)phi_R;
+    jump_override = 0;
 
     // === 静态变量定义区 ===
 
@@ -143,6 +159,7 @@ void balance_ctrl_update(
     if (last_state == ROBOT_ESTOP) {
         filtered_v = 0.0f;
     }
+    RobotState_e prev_state = last_state;
     last_state = *robot_state;
     // 1. 速度环 (P-only → 倾角修正，串联结构)
     float avg_v = (wheel_v_L + wheel_v_R) * 0.5f;
@@ -186,4 +203,37 @@ void balance_ctrl_update(
     *pos_fL =  tf_ref; *pos_bL = -tb_ref;
     *pos_fR =  tf_ref; *pos_bR = -tb_ref;
     *tau_fL = 0; *tau_bL = 0; *tau_fR = 0; *tau_bR = 0;
+
+    // ==========================================
+    // 6. 跳跃 (ROBOT_JUMP)：只改腿长目标、关节增益和轮力矩开关，不使用关节力矩前馈
+    // ==========================================
+    if (*robot_state == ROBOT_JUMP) {
+        uint32_t now_ms = HAL_GetTick();
+        jump_cmd_t jc;
+        float tf_j, tb_j;
+        uint8_t upright_ok = (fabsf(theta - theta_offset) < JUMP_UPRIGHT_TH) &&
+                             (fabsf(dtheta) < JUMP_UPRIGHT_DTH);
+
+        if (prev_state != ROBOT_JUMP) {
+            jump_ctrl_start(now_ms);
+        }
+        jump_ctrl_step(now_ms, l_L, l_R, upright_ok, leg_pos_kp, leg_pos_kd, &jc);
+
+        if (jc.done || leg_ik(jc.leg_len, 0.0f, &tf_j, &tb_j) != 0) {
+            /* 结束或目标无解：保留上面的常规平衡输出，交回 BALANCE→DRIVE 流程 */
+            if (!jc.done) jump_ctrl_reset();
+            *robot_state = ROBOT_BALANCE;
+            last_state = ROBOT_BALANCE;
+            return;
+        }
+        *pos_fL =  tf_j; *pos_bL = -tb_j;
+        *pos_fR =  tf_j; *pos_bR = -tb_j;
+        if (!jc.wheel_enable) {
+            *tau_wheel_L = 0.0f; *tau_wheel_R = 0.0f;
+        }
+        jump_kp = jc.kp;
+        jump_kd = jc.kd;
+        jump_sync = jc.sync;
+        jump_override = 1;
+    }
 }

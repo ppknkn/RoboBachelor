@@ -1695,6 +1695,11 @@
               <FileType>1</FileType>
               <FilePath>..\Src\control\balance_ctrl.c</FilePath>
             </File>
+            <File>
+              <FileName>jump_ctrl.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Src\control\jump_ctrl.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

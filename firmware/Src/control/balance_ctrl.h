@@ -31,6 +31,10 @@ extern float theta_offset;
 
 void balance_ctrl_reset(void);
 
+/* 跳跃期间的关节 MIT 增益与同拍发送标志，取自最近一次 balance_ctrl_update。
+ * 返回 1 表示该拍由跳跃状态机接管关节增益，此时写出 kp/kd/sync；返回 0 时不改写。 */
+uint8_t balance_ctrl_jump_gains(float *kp, float *kd, uint8_t *sync);
+
 void balance_ctrl_update(
     RobotState_e *robot_state,
     float target_v, float target_turn,

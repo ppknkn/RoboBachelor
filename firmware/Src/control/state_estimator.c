@@ -6,6 +6,7 @@
 #include "bsp_imu.h"
 #include "bsp_dbus.h"
 #include "jc_motor.h" /* for g_motor_fb, MOTOR_L_WHEEL, MOTOR_R_WHEEL */
+#include "jump_ctrl.h"
 
 robot_state_t g_state = {0};
 
@@ -133,6 +134,12 @@ void robot_logic_update(void)
             g_state.pos_integral = 0.0f;
         }
     }
+    // 跳跃期间不接受行驶/转向指令，关闭定心；结束后经 BALANCE→DRIVE 重新标零
+    if (g_state.robot_state == ROBOT_JUMP) {
+        g_state.target_v = g_state.target_turn = 0.0f;
+        g_state.pos_hold_active = 0;
+        g_state.pos_integral = 0.0f;
+    }
     // ==========================================
     // 2. 遥控器通道映射 (摇杆范围 -700 到 700)
     // ==========================================
@@ -156,6 +163,45 @@ void robot_logic_update(void)
             g_state.enc_prev_R  = g_motor_fb[MOTOR_R_WHEEL].position;
             g_state.pos_x = 0.0f;
             g_state.pos_integral = 0.0f;
+        }
+    }
+    // ==========================================
+    // 3. 跳跃触发：CH3 任一方向打满并保持 JUMP_RC_HOLD_MS
+    //    只在 DRIVE、摇杆回中、两轮近似静止时接受；每次触发后 CH3 必须先回中
+    // ==========================================
+    {
+        static uint8_t jump_armed = 0;
+        static uint8_t jump_pressing = 0;
+        static uint32_t jump_press_tick = 0;
+        int16_t ch3 = g_rc.ch[3];
+        if (ch3 < 0) ch3 = (int16_t)(-ch3);
+
+        if (g_state.robot_state != ROBOT_DRIVE) {
+            jump_armed = 0;
+            jump_pressing = 0;
+        } else if (ch3 < JUMP_RC_REARM) {
+            jump_armed = 1;
+            jump_pressing = 0;
+        } else if (ch3 <= JUMP_RC_TRIGGER) {
+            jump_pressing = 0;
+        } else if (jump_armed) {
+            uint32_t now = HAL_GetTick();
+            if (!jump_pressing) {
+                jump_pressing = 1;
+                jump_press_tick = now;
+            } else if ((now - jump_press_tick) >= JUMP_RC_HOLD_MS) {
+                jump_armed = 0;
+                jump_pressing = 0;
+                if (g_state.pos_hold_active && fabsf((float)g_rc.ch[1]) < 15 &&
+                    fabsf(g_state.v_wheel_L) < JUMP_RC_STILL_V &&
+                    fabsf(g_state.v_wheel_R) < JUMP_RC_STILL_V &&
+                    jump_tau >= JUMP_TAU_MIN) {
+                    g_state.robot_state = ROBOT_JUMP;
+                    g_state.target_v = g_state.target_turn = 0.0f;
+                    g_state.pos_hold_active = 0;
+                    g_state.pos_integral = 0.0f;
+                }
+            }
         }
     }
     // CH2 (左摇杆上下) -> 控制腿长伸缩 (无论行驶还是原地均可伸缩)

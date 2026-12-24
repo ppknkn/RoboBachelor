@@ -33,7 +33,12 @@ void jc_motor_set_mode(uint8_t id, jc_ctrl_mode_t mode)
 
 void jc_motor_set_torque(uint8_t id, float torque_nm)
 {
-    bsp_can_send(id, JC_CMD_WRITE_2B, JC_REG_TORQUE, (int32_t)(torque_nm * 100.0f));
+    (void)jc_motor_set_torque_checked(id, torque_nm);
+}
+
+HAL_StatusTypeDef jc_motor_set_torque_checked(uint8_t id, float torque_nm)
+{
+    return bsp_can_send_checked(id, JC_CMD_WRITE_2B, JC_REG_TORQUE, (int32_t)(torque_nm * 100.0f));
 }
 
 void jc_motor_set_velocity(uint8_t id, float vel_rpm)

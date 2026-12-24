@@ -50,6 +50,8 @@ HAL_StatusTypeDef dm4310_set_enabled_checked(uint8_t id, uint8_t enabled);
 void dm4310_enable(uint8_t id);
 void dm4310_disable(uint8_t id);
 void dm4310_mit_send(uint8_t id, float pos, float vel, float kp, float kd, float tor);
+/* Same frame; returns the CAN enqueue status so callers can retry when no mailbox is free. */
+HAL_StatusTypeDef dm4310_mit_send_checked(uint8_t id, float pos, float vel, float kp, float kd, float tor);
 void dm4310_parse_rx(uint8_t *data);
 
 #endif /* __DM4310_H__ */

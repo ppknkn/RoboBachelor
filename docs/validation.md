@@ -16,4 +16,17 @@
 | 正常PID保持 | 默认增益、balance控制计算、电机ID/方向和消费者单位保持；新后端数值差异另列 | 不保证旧/新固件等价 |
 | 模型与ST文件 | 11模型与原件SHA-256一致；284个ST库文件与本机CubeF4 1.28.3一致 | CAD未成功打开/重建/导出；新电脑pack解析未复现 |
 
+## 跳跃状态 — 2026-12-23
+
+未连接机器人、未刷写、未操作电机；Keil 与 ARM GCC 均未重新运行。
+
+| 检查 | 实际结果 | 边界 |
+| --- | --- | --- |
+| 跳跃状态机 | 真实 jump_ctrl 配合成腿长：完整四阶段、tick 回绕、下蹲三类门限、蹬伸/腾空超时、力矩上下限、异常腿长通过 | 无动力学；不证明能离地或落地稳定 |
+| 平衡控制集成 | 真实 balance_ctrl + jump_ctrl + leg_kinematics：各阶段关节目标、增益、轮力矩开关、交回 BALANCE；全程关节力矩前馈为 0 | 合成反馈，不经过 CAN |
+| 遥控触发 | 真实 robot_logic_update：回中解锁、60 ms 保持、单帧尖峰、行驶/转向/滚动/力矩为 0 时拒绝、STOP 优先 | 不证明 RF209S 的 CH3 解析 |
+| 电机协议 | 新增带返回值的 MIT/轮力矩发送与原帧逐字节一致，入队失败原样返回 | mock CAN |
+| 变异检查 | 人为改坏 8 处（轮力矩开关、力矩上限、刚度取腿、腾空最短时间、触发保持时间、触发后回中、集成层轮力矩开关、重复进入时重启状态机），全部被断言拦截 | 手工抽查，非覆盖率 |
+| 仅编译检查 | `tools/check_firmware.py` 以 Apple clang 21 的 arm-none-eabi 目标代替 ARM GCC：39 个 C 文件，0 失败/0 警告 | 不是 ARM GCC，也不是 Keil ARMCC5；未链接。`Imu.uvprojx` 已手工加入 `jump_ctrl.c`，未在 Keil 中打开验证 |
+
 运行 `python tools/run_host_tests.py` 重现主机测试，`python tools/check_firmware.py` 重现附加ARM C编译；Keil见[build.md](build.md)。云端CI使用运行器预装的GCC/Python执行主机离线测试，不安装额外工具链；ARM GCC与Keil链接是上述实际本机检查，CI不能替代这些检查或硬件试验。

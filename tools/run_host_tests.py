@@ -18,7 +18,11 @@ def main():
     root=Path(__file__).resolve().parents[1]
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     cases={
-        'legacy_stop':['tests/test_legacy_stop.c','firmware/Src/control/state_estimator.c'],
+        'legacy_stop':['tests/test_legacy_stop.c','firmware/Src/control/state_estimator.c','firmware/Src/control/jump_ctrl.c'],
+        'jump_ctrl':['tests/test_jump_ctrl.c','firmware/Src/control/jump_ctrl.c','firmware/Src/control/leg_kinematics.c'],
+        'jump_trigger':['tests/test_jump_trigger.c','firmware/Src/control/state_estimator.c','firmware/Src/control/jump_ctrl.c'],
+        'jump_balance':['tests/test_jump_balance.c','firmware/Src/control/balance_ctrl.c','firmware/Src/control/jump_ctrl.c',
+                        'firmware/Src/control/leg_kinematics.c'],
         'imu_port':['tests/test_imu_port.c','firmware/MDK-ARM/bsp/imu_port.c'],
         'imu_backend':['tests/test_imu_backend.c','firmware/MDK-ARM/bsp/bsp_imu.c','firmware/MDK-ARM/bsp/imu_ist8310_aux.c','firmware/ThirdParty/LibDriverMPU6500/driver_mpu6500.c','firmware/ThirdParty/Mahony/MahonyAHRS.c'],
         'motor_protocol':['tests/test_motor_protocol.c','firmware/Src/motor/dm4310.c',

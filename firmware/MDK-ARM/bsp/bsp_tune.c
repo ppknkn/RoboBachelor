@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
 #include "bsp_tune.h"
 #include "balance_ctrl.h"
+#include "jump_ctrl.h"
 #include "usart.h"
 #include <string.h>
 #include <stdlib.h>
@@ -75,6 +76,15 @@ static void parse_tune_cmd(char *cmd)
 
         theta_offset = val;
         snprintf(tx_msg, sizeof(tx_msg), "OK! theta_offset = %.2f\r\n", theta_offset);
+    }
+    // 解析跳跃蹬伸起始力矩 (N·m): 发送 "JTQ=3.0"；"JTQ=0" 禁用跳跃
+    else if (strncmp(cmd, "JTQ=", 4) == 0) {
+        if (val < 0.0f || val > JUMP_TAU_MAX) {
+            snprintf(tx_msg, sizeof(tx_msg), "Rejected: JTQ range 0..%.1f\r\n", JUMP_TAU_MAX);
+        } else {
+            jump_tau = val;
+            snprintf(tx_msg, sizeof(tx_msg), "OK! jump_tau = %.2f\r\n", jump_tau);
+        }
     }
 
     else {

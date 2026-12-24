@@ -33,6 +33,7 @@
 #include "jc_motor.h"
 #include "state_estimator.h"
 #include "balance_ctrl.h"
+#include "jump_ctrl.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -60,6 +61,7 @@ static uint32_t last_ctrl_tick = 0;
 static uint32_t last_print_tick = 0;
 static char dbg_buf[256];
 static uint8_t motors_enabled = 1;
+static uint8_t jump_report_pending = 0;
 float target_v       = 0.0f; // 历史全局量；实际控制使用 g_state.target_v (m/s)
 float target_turn    = 0.0f; // 目标转向角速度 (rad/s)
 float target_leg_len = 100.0f; // 目标腿长 (mm)
@@ -74,6 +76,21 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* 跳跃同拍发送：bxCAN 只有 3 个发送邮箱，一拍内连发 4 个关节帧需要等邮箱腾空。
+ * 一拍内的所有重试共用同一个起始时刻 t0 (HAL tick)，总线异常时整拍最多阻塞约 2 ms。 */
+#define SYNC_TX_BUDGET_MS 2U
+static void dm_send_until(uint32_t t0, uint8_t id, float pos, float vel, float kp, float kd, float tor)
+{
+    do {
+        if (dm4310_mit_send_checked(id, pos, vel, kp, kd, tor) == HAL_OK) return;
+    } while ((HAL_GetTick() - t0) < SYNC_TX_BUDGET_MS);
+}
+static void wheel_send_until(uint32_t t0, uint8_t id, float torque_nm)
+{
+    do {
+        if (jc_motor_set_torque_checked(id, torque_nm) == HAL_OK) return;
+    } while ((HAL_GetTick() - t0) < SYNC_TX_BUDGET_MS);
+}
 /* USER CODE END 0 */
 
 /**
@@ -218,16 +235,32 @@ int main(void)
             pose_kp = 0.0f;
             pose_kd = 2.0f;
         }
+        /* 跳跃：增益由跳跃状态机给出；蹬伸及阶段切换时四个关节同拍发送 */
+        uint8_t joint_sync = 0;
+        (void)balance_ctrl_jump_gains(&pose_kp, &pose_kd, &joint_sync);
 
-        switch (joint_poll_id) {
-          case 1: dm4310_mit_send(1, pos_fL, vel_fL, pose_kp, pose_kd,  tau_fL); break;
-          case 2: dm4310_mit_send(2, pos_bL, vel_bL, pose_kp, pose_kd, -tau_bL); break;
-          case 3: dm4310_mit_send(3, pos_bR, vel_bR, pose_kp, pose_kd, -tau_bR); break;
-          case 4: dm4310_mit_send(4, pos_fR, vel_fR, pose_kp, pose_kd,  tau_fR); break;
-        }
-        switch (wheel_poll_id) {
-          case 5: jc_motor_set_torque(MOTOR_L_WHEEL, tau_wL); break;
-          case 6: jc_motor_set_torque(MOTOR_R_WHEEL, tau_wR); break;
+        if (joint_sync) {
+          /* 左右对称的关节相邻发送：前左、前右、后左、后右，然后是本拍的轮力矩 */
+          uint32_t t0 = HAL_GetTick();
+          dm_send_until(t0, 1, pos_fL, vel_fL, pose_kp, pose_kd,  tau_fL);
+          dm_send_until(t0, 4, pos_fR, vel_fR, pose_kp, pose_kd,  tau_fR);
+          dm_send_until(t0, 2, pos_bL, vel_bL, pose_kp, pose_kd, -tau_bL);
+          dm_send_until(t0, 3, pos_bR, vel_bR, pose_kp, pose_kd, -tau_bR);
+          switch (wheel_poll_id) {
+            case 5: wheel_send_until(t0, MOTOR_L_WHEEL, tau_wL); break;
+            case 6: wheel_send_until(t0, MOTOR_R_WHEEL, tau_wR); break;
+          }
+        } else {
+          switch (joint_poll_id) {
+            case 1: dm4310_mit_send(1, pos_fL, vel_fL, pose_kp, pose_kd,  tau_fL); break;
+            case 2: dm4310_mit_send(2, pos_bL, vel_bL, pose_kp, pose_kd, -tau_bL); break;
+            case 3: dm4310_mit_send(3, pos_bR, vel_bR, pose_kp, pose_kd, -tau_bR); break;
+            case 4: dm4310_mit_send(4, pos_fR, vel_fR, pose_kp, pose_kd,  tau_fR); break;
+          }
+          switch (wheel_poll_id) {
+            case 5: jc_motor_set_torque(MOTOR_L_WHEEL, tau_wL); break;
+            case 6: jc_motor_set_torque(MOTOR_R_WHEEL, tau_wR); break;
+          }
         }
       }
 
@@ -235,7 +268,17 @@ int main(void)
       if (++wheel_poll_id > 6) wheel_poll_id = 5;
       last_ctrl_tick = HAL_GetTick();
     }
-    if (HAL_GetTick() - last_print_tick >= 300U) {
+    /* 跳跃期间暂停周期打印，避免最长 5 ms 的串口阻塞落在蹬伸或触地检测中 */
+    if (g_state.robot_state == ROBOT_JUMP) {
+      jump_report_pending = 1;
+    } else if (jump_report_pending) {
+      /* 跳跃结束后打印一次结束原因 (JumpResult_e)；STOP 中断的跳跃为 0 */
+      int len = snprintf(dbg_buf, sizeof(dbg_buf), "jump:%d\r\n", (int)jump_ctrl_result());
+      jump_report_pending = 0;
+      last_print_tick = HAL_GetTick();
+      if (len > 0 && (size_t)len < sizeof(dbg_buf))
+          HAL_UART_Transmit(&huart8, (uint8_t *)dbg_buf, (uint16_t)len, 5U);
+    } else if (HAL_GetTick() - last_print_tick >= 300U) {
       int len = snprintf(dbg_buf, sizeof(dbg_buf),
           "st:%d|th:%.2f|dth:%.2f|yaw:%.2f|dyaw:%.2f\r\n",
           g_state.robot_state, g_state.theta, g_state.dtheta, g_state.yaw, g_state.dyaw);

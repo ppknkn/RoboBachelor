@@ -8,7 +8,8 @@ typedef enum {
     ROBOT_ESTOP = 0,   // 软件STOP状态；主循环抑制新关节目标并发送零轮力矩
     ROBOT_BALANCE,     // 起身完成过渡状态；主循环随后转入行驶
     ROBOT_DRIVE,       // 行驶模式（全功能开启）
-    ROBOT_STANDUP      // 起身模式（慢慢起身，拒绝遥控器位移指令）
+    ROBOT_STANDUP,     // 起身模式（慢慢起身，拒绝遥控器位移指令）
+    ROBOT_JUMP         // 跳跃模式（下蹲→蹬伸→腾空→落地，阶段见 jump_ctrl.h；未经实物验证）
 } RobotState_e;
 
 typedef struct {
