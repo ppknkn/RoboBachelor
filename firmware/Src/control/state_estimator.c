@@ -6,6 +6,7 @@
 #include "bsp_imu.h"
 #include "bsp_dbus.h"
 #include "jc_motor.h" /* for g_motor_fb, MOTOR_L_WHEEL, MOTOR_R_WHEEL */
+#include "wheel_motor.h" /* 轮毂位置反馈的回绕量程 */
 #include "jump_ctrl.h"
 
 robot_state_t g_state = {0};
@@ -56,9 +57,11 @@ void state_estimator_update(float dt)
     g_state.phi_R = leg_R.phi;
 
     /* ── 5. 编码器位移计算（带 unwrap）── */
-    /* JC position: 24-bit signed, 范围 ±83886°, 全局范围 167772° */
-#define ENC_FULL_RANGE  167772.0f
-#define ENC_WRAP_THRESH  80000.0f  /* 2ms 内不可能跳变 80000° */
+    /* 回绕量程随轮毂电机而定：JC 为 24-bit 有符号 ±83886° (全局 167772°, 门限 80000°，
+     * 2ms 内不可能跳变)；DM-H3510 为 ±PMAX rad，门限取量程的一半 */
+    float range_L, thresh_L, range_R, thresh_R;
+    wheel_motor_pos_wrap(MOTOR_L_WHEEL, &range_L, &thresh_L);
+    wheel_motor_pos_wrap(MOTOR_R_WHEEL, &range_R, &thresh_R);
     const float DEG_TO_DIST = (3.14159265f / 180.0f) * 0.033f;
 
     float raw_L = g_motor_fb[MOTOR_L_WHEEL].position;
@@ -74,20 +77,20 @@ void state_estimator_update(float dt)
 
     /* Unwrap 左轮 */
     float dL = raw_L - g_state.enc_prev_L;
-    if (dL >  ENC_WRAP_THRESH) dL -= ENC_FULL_RANGE;
-    if (dL < -ENC_WRAP_THRESH) dL += ENC_FULL_RANGE;
+    if (dL >  thresh_L) dL -= range_L;
+    if (dL < -thresh_L) dL += range_L;
     g_state.enc_accum_L += dL;
     g_state.enc_prev_L   = raw_L;
 
     /* Unwrap 右轮 */
     float dR = raw_R - g_state.enc_prev_R;
-    if (dR >  ENC_WRAP_THRESH) dR -= ENC_FULL_RANGE;
-    if (dR < -ENC_WRAP_THRESH) dR += ENC_FULL_RANGE;
+    if (dR >  thresh_R) dR -= range_R;
+    if (dR < -thresh_R) dR += range_R;
     g_state.enc_accum_R += dR;
     g_state.enc_prev_R   = raw_R;
 
     /* 位移：左右平均 (m) */
-    g_state.pos_x = (g_state.enc_accum_L + g_state.enc_accum_R) * 0.5f * DEG_TO_DIST;
+    g_state.pos_x = (g_state.enc_accum_L + WHEEL_ODOM_SIGN_R * g_state.enc_accum_R) * 0.5f * DEG_TO_DIST;
 
     /* ── 6. 位置环 PI（定心）── */
 #define POS_HOLD_KP 0.4f   /* 位置误差 1m → 0.4 m/s */

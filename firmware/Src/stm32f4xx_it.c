@@ -23,6 +23,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "dm4310.h"
+#include "wheel_motor.h"
 #include "bsp_can.h"
 /* USER CODE END Includes */
 
@@ -288,6 +289,15 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     dm4310_parse_rx(data);
     return;
   }
+
+#if WHEEL_MOTOR_TYPE == WHEEL_MOTOR_DM_H3510
+  /* 达妙H3510轮毂：反馈帧与寄存器回复都走 Master ID，data[0]低4位为 5 / 6 */
+  if (hdr.StdId == DM_H3510_MASTER_ID && (data[0] & 0x0F) >= DM_H3510_ID_L && (data[0] & 0x0F) <= DM_H3510_ID_R)
+  {
+    dm_h3510_parse_rx(data);
+    return;
+  }
+#endif
 
   /* JC轮毂电机反馈帧：StdId = 0x580 + motor_id */
   if ((hdr.StdId & 0xFF80U) == 0x0580U)

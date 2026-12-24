@@ -31,6 +31,7 @@
 #include "bsp_tune.h"
 #include "dm4310.h"
 #include "jc_motor.h"
+#include "wheel_motor.h"
 #include "state_estimator.h"
 #include "balance_ctrl.h"
 #include "jump_ctrl.h"
@@ -62,6 +63,7 @@ static uint32_t last_print_tick = 0;
 static char dbg_buf[256];
 static uint8_t motors_enabled = 1;
 static uint8_t jump_report_pending = 0;
+static uint16_t wheel_fault_reported = 0;
 float target_v       = 0.0f; // 历史全局量；实际控制使用 g_state.target_v (m/s)
 float target_turn    = 0.0f; // 目标转向角速度 (rad/s)
 float target_leg_len = 100.0f; // 目标腿长 (mm)
@@ -88,7 +90,7 @@ static void dm_send_until(uint32_t t0, uint8_t id, float pos, float vel, float k
 static void wheel_send_until(uint32_t t0, uint8_t id, float torque_nm)
 {
     do {
-        if (jc_motor_set_torque_checked(id, torque_nm) == HAL_OK) return;
+        if (wheel_motor_set_torque_checked(id, torque_nm) == HAL_OK) return;
     } while ((HAL_GetTick() - t0) < SYNC_TX_BUDGET_MS);
 }
 /* USER CODE END 0 */
@@ -144,20 +146,30 @@ int main(void)
   }
   bsp_can_init();  /* 统一CAN初始化，达妙和JC共用 */
   HAL_Delay(100);
-  /* 使能关节电机 */
-  for (uint8_t id = 1; id <= 4; id++) {
-      dm4310_enable(id);  
-      HAL_Delay(5);
+  /* 轮毂电机使能前检查：JC 无检查；DM-H3510 读回控制模式和量程。
+   * 轮毂明确报告配置错误时不使能任何电机，沿用倾倒停机的禁能锁存。 */
+  if (!wheel_motor_prepare()) {
+      motors_enabled = 0;
   }
-  /* 使能轮毂电机（力矩模式） */
-  jc_motor_set_mode(MOTOR_L_WHEEL, MODE_TORQUE);
-  HAL_Delay(5);
-  jc_motor_enable(MOTOR_L_WHEEL);
-  HAL_Delay(5);
-  jc_motor_set_mode(MOTOR_R_WHEEL, MODE_TORQUE);
-  HAL_Delay(5);
-  jc_motor_enable(MOTOR_R_WHEEL);
-  HAL_Delay(5);
+#if WHEEL_MOTOR_TYPE == WHEEL_MOTOR_DM_H3510
+  {
+      /* 探测结果 0 正常, 1 无回复(用默认量程), 2 非MIT模式, 3 量程异常；T 为力矩量程 N·m */
+      int len = snprintf(dbg_buf, sizeof(dbg_buf), "wheel probe L:%d R:%d T:%.2f/%.2f\r\n",
+          (int)wheel_motor_probe_status(MOTOR_L_WHEEL), (int)wheel_motor_probe_status(MOTOR_R_WHEEL),
+          dm_h3510_torque_limit(MOTOR_L_WHEEL), dm_h3510_torque_limit(MOTOR_R_WHEEL));
+      if (len > 0 && (size_t)len < sizeof(dbg_buf))
+          HAL_UART_Transmit(&huart8, (uint8_t *)dbg_buf, (uint16_t)len, 20U);
+  }
+#endif
+  if (motors_enabled) {
+      /* 使能关节电机 */
+      for (uint8_t id = 1; id <= 4; id++) {
+          dm4310_enable(id);
+          HAL_Delay(5);
+      }
+      /* 使能轮毂电机（力矩模式） */
+      wheel_motor_enable_all();
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -199,16 +211,16 @@ int main(void)
             dm4310_disable(id);
             HAL_Delay(1);
         } 
-        jc_motor_disable(MOTOR_L_WHEEL);
+        wheel_motor_disable(MOTOR_L_WHEEL);
         HAL_Delay(1);
-        jc_motor_disable(MOTOR_R_WHEEL);
+        wheel_motor_disable(MOTOR_R_WHEEL);
         motors_enabled = 0;
       }
       /* Preserve original STOP toggle; suppress new position/velocity targets.
        * STOP does not introduce a new motor enable or re-arm workflow. */
       if (!motors_enabled || g_state.robot_state == ROBOT_ESTOP) {
-        jc_motor_set_torque(MOTOR_L_WHEEL, 0);
-        jc_motor_set_torque(MOTOR_R_WHEEL, 0);
+        wheel_motor_set_torque(MOTOR_L_WHEEL, 0);
+        wheel_motor_set_torque(MOTOR_R_WHEEL, 0);
       }
       if (motors_enabled && g_state.robot_state != ROBOT_ESTOP) {
         float tau_fL, tau_bL, tau_fR, tau_bR;
@@ -258,8 +270,8 @@ int main(void)
             case 4: dm4310_mit_send(4, pos_fR, vel_fR, pose_kp, pose_kd,  tau_fR); break;
           }
           switch (wheel_poll_id) {
-            case 5: jc_motor_set_torque(MOTOR_L_WHEEL, tau_wL); break;
-            case 6: jc_motor_set_torque(MOTOR_R_WHEEL, tau_wR); break;
+            case 5: wheel_motor_set_torque(MOTOR_L_WHEEL, tau_wL); break;
+            case 6: wheel_motor_set_torque(MOTOR_R_WHEEL, tau_wR); break;
           }
         }
       }
@@ -276,6 +288,12 @@ int main(void)
       int len = snprintf(dbg_buf, sizeof(dbg_buf), "jump:%d\r\n", (int)jump_ctrl_result());
       jump_report_pending = 0;
       last_print_tick = HAL_GetTick();
+      if (len > 0 && (size_t)len < sizeof(dbg_buf))
+          HAL_UART_Transmit(&huart8, (uint8_t *)dbg_buf, (uint16_t)len, 5U);
+    } else if (wheel_motor_fault_flags() != wheel_fault_reported) {
+      /* 轮毂故障标志变化时打印一次 (含义见 wheel_motor.h)；只报告，不改变控制行为 */
+      wheel_fault_reported = wheel_motor_fault_flags();
+      int len = snprintf(dbg_buf, sizeof(dbg_buf), "wheel fault:%03X\r\n", (unsigned)wheel_fault_reported);
       if (len > 0 && (size_t)len < sizeof(dbg_buf))
           HAL_UART_Transmit(&huart8, (uint8_t *)dbg_buf, (uint16_t)len, 5U);
     } else if (HAL_GetTick() - last_print_tick >= 300U) {

@@ -1675,6 +1675,16 @@
               <FileType>1</FileType>
               <FilePath>..\Src\motor\jc_motor.c</FilePath>
             </File>
+            <File>
+              <FileName>dm_h3510.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Src\motor\dm_h3510.c</FilePath>
+            </File>
+            <File>
+              <FileName>wheel_motor.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Src\motor\wheel_motor.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
